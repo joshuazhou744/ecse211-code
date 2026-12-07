@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="control-token" content="__TOKEN__">
+  <title>211 / CONTROL — ECSE 211 Robot Workbench</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark">211 / CONTROL</span>
+          <span class="brand-sub">Snow-Removal Robot Workbench</span>
+        </div>
+        <div class="status-pills">
+          <span class="conn-pill" id="connection-pill" data-state="connecting">
+            <span class="conn-dot" id="connection-dot" aria-hidden="true"></span>
+            <span id="connection-text">Connecting…</span>
+          </span>
+          <span class="mode-badge" id="mode-badge" data-mode="demo">DEMO</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn-stop" id="stop-btn" title="Emergency stop (Escape)">
+          STOP <kbd>Esc</kbd>
+        </button>
+      </div>
+    </header>
+
+    <div class="notice-banner hidden" id="notice-banner" role="alert" aria-live="polite">
+      <strong class="notice-title" id="notice-title">Notice</strong>
+      <span class="notice-body" id="notice-body"></span>
+    </div>
+
+    <main class="grid">
+      <!-- Card 01: Manual movement -->
+      <section class="card" id="manual-card" aria-labelledby="card-01-title">
+        <div class="card-header">
+          <span class="card-num">01</span>
+          <h2 id="card-01-title">Manual movement</h2>
+        </div>
+
+        <div class="manual-inputs">
+          <label class="field">
+            <span class="field-label">Distance (cm)</span>
+            <input
+              type="number"
+              id="distance-input"
+              min="0.5"
+              max="100"
+              step="0.5"
+              value="20"
+              inputmode="decimal"
+            >
+          </label>
+          <label class="field">
+            <span class="field-label">Turn (deg)</span>
+            <input
+              type="number"
+              id="turn-input"
+              min="1"
+              max="180"
+              step="1"
+              value="90"
+              inputmode="numeric"
+            >
+          </label>
+        </div>
+
+        <div class="dpad" role="group" aria-label="Directional movement controls">
+          <div class="dpad-spacer" aria-hidden="true"></div>
+          <button type="button" class="dpad-btn" id="btn-forward" data-move="forward">
+            <span class="dpad-arrow" aria-hidden="true">&#9650;</span>
+            <span class="dpad-label">Forward</span>
+          </button>
+          <div class="dpad-spacer" aria-hidden="true"></div>
+
+          <button type="button" class="dpad-btn" id="btn-left" data-move="left">
+            <span class="dpad-arrow" aria-hidden="true">&#9664;</span>
+            <span class="dpad-label">Left</span>
+          </button>
+          <div class="dpad-center" aria-hidden="true">
+            <span class="dpad-origin">211</span>
+          </div>
+          <button type="button" class="dpad-btn" id="btn-right" data-move="right">
+            <span class="dpad-arrow" aria-hidden="true">&#9654;</span>
+            <span class="dpad-label">Right</span>
+          </button>
+
+          <div class="dpad-spacer" aria-hidden="true"></div>
+          <button type="button" class="dpad-btn" id="btn-backward" data-move="backward">
+            <span class="dpad-arrow" aria-hidden="true">&#9660;</span>
+            <span class="dpad-label">Backward</span>
+          </button>
+          <div class="dpad-spacer" aria-hidden="true"></div>
+        </div>
+
+        <div class="pose-strip" aria-label="Relative last-move pose">
+          <div class="pose-cell">
+            <span class="pose-label">X</span>
+            <span class="pose-value" id="pose-x">0.0 cm</span>
+          </div>
+          <div class="pose-cell">
+            <span class="pose-label">Y</span>
+            <span class="pose-value" id="pose-y">0.0 cm</span>
+          </div>
+          <div class="pose-cell">
+            <span class="pose-label">HEADING</span>
+            <span class="pose-value" id="pose-heading">0.0&deg;</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 02: Script runner -->
+      <section class="card" id="script-card" aria-labelledby="card-02-title">
+        <div class="card-header">
+          <span class="card-num">02</span>
+          <h2 id="card-02-title">Script runner</h2>
+        </div>
+
+        <form id="script-form" class="script-form" novalidate>
+          <div class="script-picker-row">
+            <label class="field script-select-field">
+              <span class="field-label">Script</span>
+              <select id="script-select" name="script"></select>
+            </label>
+            <button type="button" class="btn-secondary" id="refresh-scripts-btn" title="Refresh script list">
+              Refresh
+            </button>
+          </div>
+
+          <div id="script-options-container" class="script-options-container"></div>
+
+          <details class="extra-arguments" id="extra-arguments-details">
+            <summary class="extra-label">Extra arguments</summary>
+            <label class="field">
+              <span class="field-label">Additional CLI flags</span>
+              <input
+                type="text"
+                id="extra-args-input"
+                placeholder="e.g. --verbose --count 2"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </label>
+          </details>
+
+          <div class="script-actions-row">
+            <label class="field" id="script-timeout">
+              <span class="field-label">Time limit</span>
+              <select id="timeout-select" name="timeout">
+                <option value="30">30s</option>
+                <option value="120" selected>2m</option>
+                <option value="300">5m</option>
+                <option value="600">10m</option>
+              </select>
+            </label>
+            <button type="submit" class="btn-primary" id="run-script-btn">Run script</button>
+          </div>
+        </form>
+
+        <div class="checkpoints-box">
+          <div class="checkpoints-title">Final Project Checkpoints</div>
+          <ul class="checkpoints-list">
+            <li>Run <code>scripts/check_environment.py</code> first after connecting to verify BrickPi3 and config.</li>
+            <li>Use <code>scripts/map_street.py</code> for Phase 1 street exploration and live grid mapping.</li>
+            <li>Press <kbd>Esc</kbd> or <strong>STOP</strong> anytime to halt motors and terminate the active task.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Card 03: Mapping result -->
+      <section class="card map-card hidden" id="map-card" aria-labelledby="card-03-title">
+        <div class="card-header">
+          <span class="card-num">03</span>
+          <h2 id="card-03-title">Mapping result</h2>
+          <span class="map-status-tag" id="map-status-tag" data-status="idle">NO MAP</span>
+        </div>
+
+        <p class="map-summary" id="map-summary">Run scripts/map_street.py to explore and render the street grid.</p>
+
+        <div class="map-layout">
+          <div class="map-viewport" id="map-viewport">
+            <div class="map-empty" id="map-empty">
+              No mapping data yet. Run <code>scripts/map_street.py</code> to generate the 9&times;5 street grid.
+            </div>
+            <div class="map-svg-host hidden" id="map-svg-host"></div>
+          </div>
+
+          <div class="map-legend" aria-label="Map legend">
+            <div class="legend-item hidden" id="map-legend-path">
+              <span class="legend-swatch legend-path" aria-hidden="true"></span>
+              <span>Odometry path</span>
+            </div>
+            <div class="legend-item" id="map-legend-street">
+              <span class="legend-swatch legend-street" aria-hidden="true"></span>
+              <span>Street</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch legend-visited" aria-hidden="true"></span>
+              <span>Visited</span>
+            </div>
+            <div class="legend-item" id="map-legend-exit">
+              <span class="legend-swatch legend-exit" aria-hidden="true"></span>
+              <span>Exit</span>
+            </div>
+            <div class="legend-item" id="map-legend-wall">
+              <span class="legend-swatch legend-wall" aria-hidden="true"></span>
+              <span>Sensed wall</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch legend-boundary" aria-hidden="true"></span>
+              <span>Boundary</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch legend-origin" aria-hidden="true"></span>
+              <span>Origin</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch legend-robot" aria-hidden="true"></span>
+              <span>Robot pose</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Card 04: Live output -->
+      <section class="card output-card" id="output-card" aria-labelledby="card-04-title">
+        <div class="card-header output-header">
+          <div class="card-header-left">
+            <span class="card-num">04</span>
+            <h2 id="card-04-title">Live output</h2>
+          </div>
+          <div class="output-actions">
+            <button type="button" class="btn-ghost" id="clear-logs-btn">Clear view</button>
+            <button type="button" class="btn-ghost" id="copy-logs-btn">Copy logs</button>
+            <button type="button" class="btn-ghost" id="save-logs-btn">Save log</button>
+          </div>
+        </div>
+
+        <div class="task-strip">
+          <span class="task-state" id="task-state" data-state="idle">IDLE</span>
+          <span class="task-name" id="task-name">No active task</span>
+          <span class="task-elapsed" id="task-elapsed">00:00</span>
+        </div>
+
+        <pre class="log-viewer" id="log-viewer" aria-live="off"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
